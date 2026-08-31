@@ -1,0 +1,22 @@
+services:
+  econumo:
+    image: ghcr.io/econumo/econumo:${ECONUMO_TAG}
+    build:
+      context: .
+      dockerfile: deployment/docker/Dockerfile
+      target: prod
+      args:
+        ECONUMO_VERSION: ${ECONUMO_TAG}
+    environment:
+      DATABASE_URL: sqlite:///app/var/db/db.sqlite
+      PORT: "80"
+      ECONUMO_ALLOW_REGISTRATION: "true"
+      ECONUMO_ANALYTICS: "false"
+      ECONUMO_CHECK_UPDATES: "false"
+    ports:
+      - "127.0.0.1:18184:80"
+    volumes:
+      - db:/app/var/db
+
+volumes:
+  db:
