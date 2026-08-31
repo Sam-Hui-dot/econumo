@@ -1,0 +1,36 @@
+name: Upgrade from previous release
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stable-to-current:
+    name: Econumo 1.3.1 to current
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Test persistent-state upgrade
+        uses: Sam-Hui-dot/upgradeproof@7ec473b9f4643c17615555ce757bc040aad968f4 # v0.1.0
+        with:
+          config: upgradeproof.yml
+          path: stable-to-current
+          report-directory: .upgradeproof
+
+      - name: Assert report passed
+        run: python3 -c 'import glob,json; p=glob.glob(".upgradeproof/*/report.json"); assert p; r=json.load(open(p[-1])); assert r["overall_status"] == "passed"'
+
+      - name: Upload upgrade evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: econumo-upgradeproof-report
+          path: .upgradeproof/
+          include-hidden-files: true
+          if-no-files-found: error

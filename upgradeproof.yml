@@ -1,0 +1,33 @@
+version: 2
+
+compose:
+  file: compose.upgrade.yaml
+
+paths:
+  - name: stable-to-current
+    from:
+      env:
+        ECONUMO_TAG: v1.3.1
+    to:
+      env:
+        ECONUMO_TAG: current
+      build:
+        services:
+          - econumo
+        tag_env: ECONUMO_TAG
+
+health:
+  type: http
+  url: http://127.0.0.1:18184/health
+  timeout: 120s
+  interval: 2s
+
+seed:
+  command: python3 upgrade-tests/seed.py
+  timeout: 60s
+
+verify:
+  checks:
+    - name: financial-state-and-v1.4-migrations
+      command: python3 upgrade-tests/verify.py
+      timeout: 60s
